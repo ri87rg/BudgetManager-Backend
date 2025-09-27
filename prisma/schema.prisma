@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model notes {
+  id           String   @id @default(uuid()) @db.VarChar
+  budget_id    String   @db.VarChar
+  denomination Float
+  quantity     Int
+  title        String?  @db.VarChar
+  description  String?  @db.VarChar
+  budgets      budgets  @relation(fields: [budget_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([id], map: "ix_notes_id")
+}
+
+model notes_history {
+  id           String   @id @default(uuid()) @db.VarChar
+  budget_id    String   @db.VarChar
+  denomination Float
+  quantity     Int
+  action       String   @db.VarChar
+  title        String?  @db.VarChar
+  description  String?  @db.VarChar
+  timestamp    DateTime @default(now())
+  budgets      budgets  @relation(fields: [budget_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([id], map: "ix_notes_history_id")
+}
+
+model budgets {
+  id                String          @id @default(uuid()) @db.VarChar
+  name              String          @unique(map: "ix_budgets_name") @db.VarChar
+  adjustments_total Float?          @default(0)
+  notes             notes[]
+  notes_history     notes_history[]
+  transactions      transactions[]
+
+  @@index([id], map: "ix_budgets_id")
+}
+
+model transactions {
+  id               String   @id @default(uuid()) @db.VarChar
+  budget_id        String   @db.VarChar
+  amount           Float
+  transaction_type String   @db.VarChar
+  title            String?  @db.VarChar
+  description      String?  @db.VarChar
+  timestamp        DateTime @default(now())
+  budgets          budgets  @relation(fields: [budget_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([id], map: "ix_transactions_id")
+}
